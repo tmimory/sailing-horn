@@ -1,0 +1,10 @@
+# macOS
+.DS_Store
+
+# Pico SDK / CMake build output
+build/
+
+# App build output
+node_modules/
+dist/
+target/

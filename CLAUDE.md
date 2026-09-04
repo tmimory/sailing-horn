@@ -1,0 +1,112 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## Project status
+
+**Pre-code.** The repo holds documentation only — `README.md`, `LICENSE`, this file, and `docs/`
+hardware reference material. There is no source tree, build system, or test runner yet — do not
+invent commands for one. Replace this section with real build/flash/test commands once the first
+code lands.
+
+Two components are planned and should live side by side in this repo:
+
+- `firmware/` — **Raspberry Pi Pico C/C++ SDK** on a Pico 2 (RP2350). Expect the usual
+  `pico_sdk_import.cmake` + CMake layout, `PICO_SDK_PATH`, an out-of-tree `build/`, and deployment by
+  dragging the resulting `.uf2` onto the BOOTSEL volume.
+- `app/` — the sequence configuration app (see below). Different language and toolchain from the
+  firmware; keep the wire protocol definition somewhere both can reference.
+
+## Hardware
+
+Power is 5V over the Pico's micro-USB connector. The horn is switched by an external relay module.
+Everything uses conventional Pico wiring — no inverted or high-impedance tricks.
+
+| GP | Pin | Function | Convention |
+|----|-----|----------|------------|
+| GP2  | 4  | 3-minute sequence button LED | Active high — drive high to illuminate |
+| GP4  | 6  | 5-minute sequence button LED | Active high — drive high to illuminate |
+| GP6  | 9  | 3-minute sequence button input | Active low, internal pull-up (`gpio_pull_up`) |
+| GP8  | 11 | 5-minute sequence button input | Active low, internal pull-up |
+| GP10 | 14 | Horn-while-held button input | Active low, internal pull-up |
+| GP12 | 16 | Hard-stop button input | Active low, internal pull-up |
+| GP20 | 26 | Horn relay control | Active high — high = horn sounding |
+
+- The hard-stop and horn-while-held buttons are lit from **their own 5V rail**. Their illumination is
+  not under firmware control and there is no GPIO for it.
+- Only the two sequence buttons have controllable LEDs.
+- An open or broken input wire reads as *not pressed*. That matters most for hard stop: a failed
+  hard-stop connection fails silently rather than failing safe, so treat it as a known limitation
+  when reasoning about the safety story.
+
+## Behavior
+
+Four operator buttons:
+
+1. **Horn while held** (GP10) — horn sounds for exactly as long as the button is held. Pressing it
+   also **aborts any running sequence**.
+2. **Hard stop** (GP12) — silences the horn and cancels everything, for as long as it is held.
+3. **5-minute sequence** (GP8) — runs the 5-minute start sequence.
+4. **3-minute sequence** (GP6) — runs the 3-minute start sequence.
+
+Precedence is absolute and must be enforced in one place: **hard stop overrides everything**. Route
+every horn decision through a single function that computes the relay state, with hard stop checked
+first, so no future code path can sound the horn around it. Hard stop is the one behavior that is
+**never configurable**.
+
+While a sequence runs, its button's LED shows an active pattern; the other sequence LED is off.
+
+All four inputs need **digital debouncing** — a shared debounce routine over a periodic sample, not
+per-button `sleep_ms()` delays, which would stall sequence timing.
+
+Sequence timing must be scheduled from a **single sequence-start timestamp** (absolute offsets), not
+by accumulating sleeps — otherwise blast duration and loop overhead drift the schedule, and in racing
+the signal times are authoritative.
+
+## Configuration app
+
+The intended users are race officers, not developers. The design target is: **plug the device in,
+open the app, it discovers the device and reads back what is currently configured, the sequence is
+shown as an editable visual timeline / block or table view, and one button deploys the changes.**
+No toolchain, no re-flashing, no text file editing to change a sequence.
+
+That drives the firmware design:
+
+- Sequences are **data, not control flow** — per sequence, a list of `(offset_ms_from_start,
+  blast_length_ms)` entries plus the LED pattern, interpreted by one generic sequence runner. Adding
+  or moving a blast must never require touching the runner.
+- Configurable: both sequences, and the horn-while-held button's behavior. **Not** configurable:
+  hard stop.
+- Config lives in a **reserved flash sector**, versioned and CRC-checked, with the firmware falling
+  back to built-in defaults when it is absent, corrupt, or written by a newer schema version. The
+  device must always come up usable.
+- The device talks to the app over **USB CDC** with a small request/response protocol —
+  identify, read config, write config, plus an explicit commit/verify step so a half-written config
+  is never left active. Keep it human-readable (line-based text/JSON) so a serial terminal works as
+  a fallback when the app is unavailable.
+- The app needs to pick this device out of the user's serial ports: give it a distinct USB
+  product string and support an `IDENT`-style command.
+
+Undecided — confirm before building:
+
+- **App platform.** A static web page using **WebSerial** needs no installation (best for the
+  audience, and hostable from GitHub Pages) but works only in Chrome/Edge — notably not Safari, which
+  is the default on the Mac this is developed on. A desktop app (Tauri/Electron) works everywhere but
+  has to be installed, signed, and updated. This is the main open decision.
+- The exact blast schedules shipped as built-in defaults for the 5-minute and 3-minute sequences have
+  not been specified. Ask rather than assuming a particular reading of the Racing Rules of Sailing
+  race signals.
+
+## docs/
+
+- `RP-008299-DS-3-pico-2-datasheet.pdf` — Pico 2 datasheet (pinout, power, GPIO drive limits).
+- `RP-008302-DS-2-pico-2-product-brief.pdf` — Pico 2 product brief.
+- `3432_diagram.jpg` — mechanical drawing of the operator pushbutton: 24mm threaded panel mount
+  (M24×P2), 27.6mm cap, illuminated, with lamp terminals separate from the switch terminals.
+- `81OZbOk07HL._SL1500_.jpg` — product photo. Despite the `.jpg` extension this file is **AVIF**; tools
+  that trust the extension will fail to open it.
+
+## Conventions
+
+`.gitignore` covers `.DS_Store`, the CMake `build/` directory, and app build output. The hardware
+PDFs in `docs/` are committed deliberately so a fresh clone has the references this file cites.
