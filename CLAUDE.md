@@ -14,8 +14,8 @@ Two components are planned and should live side by side in this repo:
 - `firmware/` — **Raspberry Pi Pico C/C++ SDK** on a Pico 2 (RP2350). Expect the usual
   `pico_sdk_import.cmake` + CMake layout, `PICO_SDK_PATH`, an out-of-tree `build/`, and deployment by
   dragging the resulting `.uf2` onto the BOOTSEL volume.
-- `app/` — the sequence configuration app (see below). Different language and toolchain from the
-  firmware; keep the wire protocol definition somewhere both can reference.
+- `app/` — the **Electron** sequence configuration app (see below). Different language and toolchain
+  from the firmware; keep the wire protocol definition somewhere both can reference.
 
 ## Hardware
 
@@ -87,12 +87,33 @@ That drives the firmware design:
 - The app needs to pick this device out of the user's serial ports: give it a distinct USB
   product string and support an `IDENT`-style command.
 
-Undecided — confirm before building:
+### App platform: Electron (decided)
 
-- **App platform.** A static web page using **WebSerial** needs no installation (best for the
-  audience, and hostable from GitHub Pages) but works only in Chrome/Edge — notably not Safari, which
-  is the default on the Mac this is developed on. A desktop app (Tauri/Electron) works everywhere but
-  has to be installed, signed, and updated. This is the main open decision.
+**Electron + React**, chosen over Tauri specifically because Electron bundles Chromium and therefore
+has the **Web Serial API** (`navigator.serial`) built in — no native serial module and no Rust bridge
+to hand-write. Tauri on macOS uses WKWebView, which has no Web Serial.
+
+Consequences to hold on to:
+
+- Talk to the device through `navigator.serial`, **not** the `serialport` npm package. Keeping the
+  serial layer to Web Serial means the same UI code also runs as a plain page in Chrome, so a
+  no-install browser fallback stays available for free. Don't introduce a Node-only serial dependency
+  without a deliberate reason.
+- Electron needs a `select-serial-port` handler registered on the session for `requestPort()` to
+  resolve; without it the picker silently never returns. Filter to the device's USB VID/PID there.
+- ~200MB bundles are fine — distribution is hand-delivery to one to three people, not the App Store.
+
+Distribution and signing:
+
+- **Not** App Store distributed, so the app is **not sandboxed** — serial access needs no
+  `com.apple.security.device.serial` entitlement and no permission prompt. Do not add a sandbox.
+- Unsigned builds are acceptable for this audience if delivered by USB stick or `scp`, which set no
+  quarantine attribute. A *downloaded* unsigned build trips Gatekeeper and needs a per-app trip
+  through System Settings → Privacy & Security. Developer ID signing + notarization ($99/yr) is the
+  clean fix if that gets tiresome; nothing in the code depends on which path is taken.
+
+Still undecided:
+
 - The exact blast schedules shipped as built-in defaults for the 5-minute and 3-minute sequences have
   not been specified. Ask rather than assuming a particular reading of the Racing Rules of Sailing
   race signals.

@@ -62,7 +62,9 @@ A companion app for editing the signal sequences visually — no toolchain and n
 
 Hard stop is deliberately not configurable and always stops the horn.
 
-The app platform is still being decided.
+The app is built with Electron and React, using the Web Serial API to talk to the controller. It is
+distributed directly rather than through the App Store; unsigned builds are fine when copied across
+by USB stick or `scp`.
 
 ## License
 
