@@ -4,20 +4,49 @@ Raspberry Pi Pico C/C++ SDK firmware for the sailing-horn controller, targeting 
 
 ## Prerequisites
 
-- CMake 3.13+ and the `arm-none-eabi` GCC toolchain
-- The [Pico SDK](https://github.com/raspberrypi/pico-sdk) checked out somewhere, with
-  `PICO_SDK_PATH` pointing at it
+Four things, none of which ship with macOS:
 
-On macOS:
+| Need | Why |
+|------|-----|
+| CMake 3.13+ | Build system |
+| `arm-none-eabi` GCC | Cross-compiler for the RP2350 |
+| [Pico SDK](https://github.com/raspberrypi/pico-sdk) **2.0 or newer** | RP2350 support landed in 2.0 |
+| `picotool` | SDK 2.x uses it to produce the `.uf2` |
+
+Xcode Command Line Tools (`xcode-select --install`) supplies `git` and the host compiler, and is
+all the [host tests](#host-tests) need.
+
+### With Homebrew
+
+Install Homebrew first if it is not already there — see <https://brew.sh>.
 
 ```sh
-brew install cmake
+brew install cmake ninja picotool
 brew install --cask gcc-arm-embedded
-git clone --recurse-submodules https://github.com/raspberrypi/pico-sdk ~/pico-sdk
-export PICO_SDK_PATH=~/pico-sdk
+
+git clone --branch 2.3.1 --recurse-submodules https://github.com/raspberrypi/pico-sdk ~/pico-sdk
+export PICO_SDK_PATH=~/pico-sdk   # add to ~/.zshrc to make it stick
 ```
 
-Alternatively, let CMake fetch the SDK itself with `-DPICO_SDK_FETCH_FROM_GIT=ON`.
+Installing `picotool` yourself is optional: if CMake cannot find one, the SDK fetches and builds it
+during the first configure. Doing it up front makes that step predictable, and avoids a build that
+fails on a missing `libusb` (`brew install libusb`).
+
+### Without Homebrew
+
+The **Raspberry Pi Pico** VS Code extension installs a self-contained toolchain — SDK, compiler,
+CMake, Ninja, and picotool — under `~/.pico-sdk`, with no package manager and no `PATH` changes.
+It is the least fiddly route if you only need this toolchain for this project.
+
+Failing that, install [CMake](https://cmake.org/download/) and the
+[Arm GNU Toolchain](https://developer.arm.com/downloads/-/arm-gnu-toolchain-downloads) (pick the
+macOS AArch64 host, `arm-none-eabi` target) from their own installers, and clone the SDK as above.
+
+### Letting CMake fetch the SDK
+
+If you would rather not manage a checkout, drop `PICO_SDK_PATH` and configure with
+`-DPICO_SDK_FETCH_FROM_GIT=ON`. It clones the SDK into the build tree, which means a fresh clone per
+build directory.
 
 ## Build
 
@@ -26,7 +55,17 @@ cmake -B build -S .
 cmake --build build
 ```
 
-Produces `build/sailing_horn.uf2`.
+Produces `build/sailing_horn.uf2`. The first configure is slow — it may fetch and build picotool.
+
+## Host tests
+
+```sh
+test/run.sh
+```
+
+Needs neither the SDK nor a board: the SDK headers are stubbed in `test/stubs/`, so this runs on a
+machine with nothing but the Command Line Tools. It compiles every source under
+`-Wall -Wextra -Werror` and drives the real `protocol.c` through a full configuration round trip.
 
 ## Flash
 
