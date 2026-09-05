@@ -4,18 +4,58 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project status
 
-**Pre-code.** The repo holds documentation only — `README.md`, `LICENSE`, this file, and `docs/`
-hardware reference material. There is no source tree, build system, or test runner yet — do not
-invent commands for one. Replace this section with real build/flash/test commands once the first
-code lands.
+**Scaffolded, never run on hardware.** Both components exist and build, but no firmware image has
+been flashed to a Pico and the app has never talked to a real device. Treat the on-device behavior
+as unverified.
 
-Two components are planned and should live side by side in this repo:
+Three top-level directories:
 
-- `firmware/` — **Raspberry Pi Pico C/C++ SDK** on a Pico 2 (RP2350). Expect the usual
-  `pico_sdk_import.cmake` + CMake layout, `PICO_SDK_PATH`, an out-of-tree `build/`, and deployment by
-  dragging the resulting `.uf2` onto the BOOTSEL volume.
-- `app/` — the **Electron** sequence configuration app (see below). Different language and toolchain
-  from the firmware; keep the wire protocol definition somewhere both can reference.
+- `firmware/` — **Raspberry Pi Pico C/C++ SDK** on a Pico 2 (RP2350). Standard
+  `pico_sdk_import.cmake` + CMake layout, out-of-tree `build/`, deployed by dragging the resulting
+  `.uf2` onto the BOOTSEL volume.
+- `app/` — the **Electron + React** sequence configuration app.
+- `protocol/PROTOCOL.md` — the wire protocol, which both of the above implement.
+
+### Commands
+
+Firmware (needs `PICO_SDK_PATH` and the `arm-none-eabi` toolchain):
+
+```sh
+cmake -B firmware/build -S firmware
+cmake --build firmware/build          # -> firmware/build/sailing_horn.uf2
+```
+
+Firmware host tests — **no SDK and no board required**, the SDK headers are stubbed in
+`firmware/test/stubs/`:
+
+```sh
+firmware/test/run.sh
+```
+
+It compiles every source under `-Wall -Wextra -Werror` and drives the real `protocol.c` through a
+full config round trip. Run it after touching anything in `firmware/src/`.
+
+App:
+
+```sh
+cd app
+npm install
+npm run dev        # hot-reloading Electron window
+npm run typecheck  # both TS projects: main/preload/shared, and renderer/shared
+npm run build      # typecheck, then bundle to out/
+npm run dist:mac   # unsigned .dmg + .zip in dist/
+```
+
+### The CRC contract between the two
+
+`CONFIG COMMIT` carries a CRC-32 of the packed configuration, and the device refuses the write
+unless its own staged image hashes identically. So `packConfig()` in `app/src/shared/protocol.ts`
+is a byte-for-byte mirror of `config_t` in `firmware/src/config.h`, explicit padding fields
+included. **Change one and you must change the other**, or every deploy fails with `ERR crc`.
+`firmware/test/run.sh` pins the expected value.
+
+The parser is shared in spirit too: `CONFIG GET` emits exactly the syntax the write commands
+accept, so a GET can be replayed verbatim as a write. The host test asserts that round trip.
 
 ## Hardware
 
@@ -116,7 +156,10 @@ Still undecided:
 
 - The exact blast schedules shipped as built-in defaults for the 5-minute and 3-minute sequences have
   not been specified. Ask rather than assuming a particular reading of the Racing Rules of Sailing
-  race signals.
+  race signals. `config_load_defaults()` in `firmware/src/config.c` currently holds **placeholders**
+  marked as such — a plausible reading of RRS 26 and a 3-2-1 short-course start, present only so the
+  firmware, protocol, and app carry real data end to end. They must be confirmed before the device
+  is used on the water. They are data, so nothing else changes when they do.
 
 ## docs/
 

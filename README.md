@@ -2,7 +2,8 @@
 
 A Raspberry Pi Pico 2 controlled horn for the start and stop patterns used in sailing races.
 
-> **Status:** early — hardware design is settled, firmware and configuration app are not yet written.
+> **Status:** early — hardware design is settled; the firmware and configuration app are scaffolded
+> and build, but have not yet run on real hardware.
 
 ## Overview
 
@@ -45,11 +46,29 @@ Button inputs are debounced in firmware.
 ## Firmware
 
 Built with the [Raspberry Pi Pico C/C++ SDK](https://github.com/raspberrypi/pico-sdk) and flashed as
-a `.uf2` over BOOTSEL. Build instructions will be added with the first code.
+a `.uf2` over BOOTSEL:
+
+```sh
+export PICO_SDK_PATH=~/pico-sdk
+cmake -B firmware/build -S firmware
+cmake --build firmware/build
+```
+
+Then hold **BOOTSEL** while plugging the board in and drag `firmware/build/sailing_horn.uf2` onto
+the volume that appears. There are host tests that need neither the SDK nor a board:
+
+```sh
+firmware/test/run.sh
+```
 
 Signal patterns are stored as data in flash, not compiled into the program, so they can be changed
 without rebuilding. The firmware falls back to built-in defaults if the stored configuration is
 missing or invalid, so the device always comes up usable.
+
+> The default schedules currently in the firmware are **placeholders** and have not been confirmed
+> against the intended race signals. See `firmware/src/config.c`.
+
+See [`firmware/README.md`](firmware/README.md) for the layout and the design rules worth preserving.
 
 ## Configuration app
 
@@ -65,6 +84,16 @@ Hard stop is deliberately not configurable and always stops the horn.
 The app is built with Electron and React, using the Web Serial API to talk to the controller. It is
 distributed directly rather than through the App Store; unsigned builds are fine when copied across
 by USB stick or `scp`.
+
+```sh
+cd app
+npm install
+npm run dev
+```
+
+See [`app/README.md`](app/README.md). The device protocol is plain line-based text
+([`protocol/PROTOCOL.md`](protocol/PROTOCOL.md)), so a serial terminal works as a fallback if the
+app is unavailable.
 
 ## License
 

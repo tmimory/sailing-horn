@@ -6,5 +6,9 @@ build/
 
 # App build output
 node_modules/
+out/
 dist/
 target/
+
+# TypeScript incremental build info
+*.tsbuildinfo
