@@ -65,16 +65,20 @@ Everything uses conventional Pico wiring — no inverted or high-impedance trick
 | GP | Pin | Function | Convention |
 |----|-----|----------|------------|
 | GP2  | 4  | 3-minute sequence button LED | Active high — drive high to illuminate |
+| GP3  | 5  | Horn-while-held button LED | Active high — drive high to illuminate |
 | GP4  | 6  | 5-minute sequence button LED | Active high — drive high to illuminate |
+| GP5  | 7  | Hard-stop button LED | Active high — drive high to illuminate |
 | GP6  | 9  | 3-minute sequence button input | Active low, internal pull-up (`gpio_pull_up`) |
 | GP8  | 11 | 5-minute sequence button input | Active low, internal pull-up |
 | GP10 | 14 | Horn-while-held button input | Active low, internal pull-up |
 | GP12 | 16 | Hard-stop button input | Active low, internal pull-up |
 | GP20 | 26 | Horn relay control | Active high — high = horn sounding |
 
-- The hard-stop and horn-while-held buttons are lit from **their own 5V rail**. Their illumination is
-  not under firmware control and there is no GPIO for it.
-- Only the two sequence buttons have controllable LEDs.
+- All four buttons have firmware-controlled LEDs. The horn-while-held and hard-stop lamps were
+  originally wired to their own 5V rail with no GPIO; a hardware revision moved them onto GP3 and
+  GP5, so nothing about their illumination is outside firmware control any more.
+- The LED pins are set to **8mA drive** (`GPIO_DRIVE_STRENGTH_8MA`) rather than the 4mA reset
+  default, which is marginal for a ~5-10mA lamp.
 - An open or broken input wire reads as *not pressed*. That matters most for hard stop: a failed
   hard-stop connection fails silently rather than failing safe, so treat it as a known limitation
   when reasoning about the safety story.
@@ -94,7 +98,13 @@ every horn decision through a single function that computes the relay state, wit
 first, so no future code path can sound the horn around it. Hard stop is the one behavior that is
 **never configurable**.
 
-While a sequence runs, its button's LED shows an active pattern; the other sequence LED is off.
+LED behavior:
+
+- **Sequence LEDs** — while a sequence runs, its button's LED shows its configured active pattern;
+  the other sequence LED is off.
+- **Horn-while-held LED** — mirrors the relay, so it also lights during a sequence's blasts.
+- **Hard-stop LED** — lit whenever a sequence is running or the button is held, otherwise off. Like
+  the hard stop itself, this is **never configurable**.
 
 All four inputs need **digital debouncing** — a shared debounce routine over a periodic sample, not
 per-button `sleep_ms()` delays, which would stall sequence timing.
@@ -116,7 +126,7 @@ That drives the firmware design:
   blast_length_ms)` entries plus the LED pattern, interpreted by one generic sequence runner. Adding
   or moving a blast must never require touching the runner.
 - Configurable: both sequences, and the horn-while-held button's behavior. **Not** configurable:
-  hard stop.
+  hard stop, or either of the two non-sequence LEDs.
 - Config lives in a **reserved flash sector**, versioned and CRC-checked, with the firmware falling
   back to built-in defaults when it is absent, corrupt, or written by a newer schema version. The
   device must always come up usable.

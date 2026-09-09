@@ -1,7 +1,8 @@
-// The two firmware-controlled sequence button LEDs.
+// The four button LEDs.
 //
-// The hard-stop and horn buttons are lit from their own 5V rail and have no
-// GPIO, so they do not appear here.
+// The sequence LEDs show their sequence's configured pattern. The horn and
+// hard-stop LEDs are not configurable: the horn LED mirrors the relay, and the
+// hard-stop LED is lit whenever there is something to stop.
 #ifndef LEDS_H
 #define LEDS_H
 
