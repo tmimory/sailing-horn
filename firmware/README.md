@@ -94,7 +94,7 @@ syntax the write commands accept.
 | `src/buttons.c` | Shared debounce integrator over the periodic sample |
 | `src/horn.c` | **The only place the relay is driven.** Hard stop is checked first |
 | `src/sequence.c` | Generic runner: interprets blast lists, never contains a schedule |
-| `src/leds.c` | The two firmware-controlled sequence LEDs |
+| `src/leds.c` | The four button LEDs |
 | `src/config.c` | Data model, built-in defaults, validation |
 | `src/config_store.c` | Reserved flash sector: versioned, CRC-checked, verified read-back |
 | `src/protocol.c` | USB CDC request/response protocol |

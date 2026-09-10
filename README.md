@@ -20,8 +20,10 @@ and configures the signal patterns from a companion app rather than by editing o
 | **5-minute sequence** | Starts the 5-minute race start sequence. |
 | **3-minute sequence** | Starts the 3-minute race start sequence. |
 
-The hard-stop and horn buttons are permanently lit from their own 5V rail. The two sequence buttons
-have firmware-controlled LEDs that show an active pattern while their sequence is running.
+All four buttons have firmware-controlled LEDs. Each sequence button shows an active pattern while
+its own sequence runs. The horn button's LED follows the relay, so it also lights during a sequence's
+blasts. The hard-stop LED is lit whenever there is something to stop — a sequence running, or the
+button held.
 
 ## Hardware
 
@@ -34,14 +36,17 @@ have firmware-controlled LEDs that show an active pattern while their sequence i
 | GP | Physical pin | Connection |
 |----|--------------|------------|
 | GP2  | 4  | 3-minute button LED (high = illuminated) |
+| GP3  | 5  | Horn button LED (high = illuminated) |
 | GP4  | 6  | 5-minute button LED (high = illuminated) |
+| GP5  | 7  | Hard-stop button LED (high = illuminated) |
 | GP6  | 9  | 3-minute button input (active low, internal pull-up) |
 | GP8  | 11 | 5-minute button input (active low, internal pull-up) |
 | GP10 | 14 | Horn button input (active low, internal pull-up) |
 | GP12 | 16 | Hard-stop button input (active low, internal pull-up) |
 | GP20 | 26 | Horn relay control (high = horn on) |
 
-Button inputs are debounced in firmware.
+Button inputs are debounced in firmware. The LED pins are driven at 8mA rather than the 4mA reset
+default, to cover a ~5-10mA lamp.
 
 ## Firmware
 
