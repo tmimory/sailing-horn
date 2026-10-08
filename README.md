@@ -75,8 +75,10 @@ starting at 30 seconds; two starting at 20 seconds; one at 10 seconds; one each 
 and 1 second; and the start signal. See [default schedules](firmware/README.md#default-schedules)
 for blast durations and spacing.
 
-> The five-minute default is still a **placeholder** awaiting confirmation of the intended race
-> signals. See `firmware/src/config.c`.
+The **5 Minute** button uses the confirmed 4:10 countdown: five short horns, then groups of
+three long, two long, one long plus one short, one long, three short, two short, one short,
+and five final short horns at one-second intervals, followed by a long horn at the start.
+Long horns last 1 s; short horns last 250 ms. See the default schedules above for exact offsets.
 
 See [`firmware/README.md`](firmware/README.md) for the layout and the design rules worth preserving.
 

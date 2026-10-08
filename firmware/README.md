@@ -138,7 +138,26 @@ Short blasts start one second apart, leaving 500 ms of silence between blasts. T
 and start-blast lengths retain their existing values. The sequence finishes when the start blast
 ends, at 181 s.
 
-The five-minute default remains a **placeholder** based on a plausible reading of RRS 26.
-Confirm its intended signals before use on the water.
+The **5 Minute** button retains its name but uses the confirmed **4:10 countdown** below.
+Long horns last 1 s and short horns last 250 ms. Waits are measured between the starts of
+signal groups, so blast durations do not shift the countdown.
+
+| Offset from sequence start | Horn signal |
+|----------------------------|-------------|
+| 0, 1, 2, 3, 4 s | Five short horns |
+| 60, 62, 64 s | Three long horns |
+| 120, 122 s | Two long horns |
+| 150, 152 s | One long horn, then one short horn |
+| 180 s | One long horn |
+| 210, 211, 212 s | Three short horns |
+| 230, 231 s | Two short horns |
+| 240 s | One short horn |
+| 245, 246, 247, 248, 249 s | Five short horns, one per second until start |
+| 250 s (start) | One long horn |
+
+Within groups, short horns start one second apart (750 ms of silence), and long horns
+start two seconds apart (1 s of silence). The short horn in the mixed group starts two
+seconds after the long horn. The final five short horns count down 5, 4, 3, 2, 1;
+the long start horn sounds at 0 (250 s). The runner finishes when that horn ends at 251 s.
 
 Updating built-in defaults does not overwrite a valid configuration already stored in flash.

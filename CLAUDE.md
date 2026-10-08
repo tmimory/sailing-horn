@@ -167,10 +167,10 @@ Default schedules:
 - The 3-minute default follows the requested signals at 3, 2, and 1 minute remaining, three short
   blasts starting at 30 seconds, two starting at 20 seconds, one at 10 seconds, one each at 5, 4,
   3, 2, and 1 second, and a final start signal. See `firmware/README.md` for durations and spacing.
-- The 5-minute default in `config_load_defaults()` in `firmware/src/config.c` is still a
-  **placeholder** based on a plausible reading of RRS 26. Ask rather than assuming the intended
-  signals; this schedule must be confirmed before use on the water. It is data, so nothing else
-  changes when it is confirmed.
+- The 5-minute button retains its name but uses the user-confirmed 4:10 countdown. Long horns
+  last 1 s and short horns last 250 ms. Waits are measured between signal-group starts, with
+  five final short horns at 245–249 s and a long horn at the 250 s race start.
+  See `firmware/README.md` for all offsets and within-group spacing.
 
 ## docs/
 
