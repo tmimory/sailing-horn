@@ -6,8 +6,10 @@
   "license": "MIT",
   "main": "./out/main/index.js",
   "scripts": {
+    "predev": "install-electron",
     "dev": "electron-vite dev",
     "build": "npm run typecheck && electron-vite build",
+    "prestart": "install-electron",
     "start": "electron-vite preview",
     "typecheck": "tsc --noEmit -p tsconfig.node.json && tsc --noEmit -p tsconfig.web.json",
     "dist:mac": "npm run build && electron-builder --mac --publish never"
