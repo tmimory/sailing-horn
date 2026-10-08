@@ -77,8 +77,19 @@ int main(void) {
         "CONFIG BLAST 3min 0 1000\n"
         "CONFIG BLAST 3min 60000 1000\n"
         "CONFIG BLAST 3min 120000 3000\n"
+        "CONFIG BLAST 3min 150000 500\n"
+        "CONFIG BLAST 3min 151000 500\n"
+        "CONFIG BLAST 3min 152000 500\n"
+        "CONFIG BLAST 3min 160000 500\n"
+        "CONFIG BLAST 3min 161000 500\n"
+        "CONFIG BLAST 3min 170000 500\n"
+        "CONFIG BLAST 3min 175000 500\n"
+        "CONFIG BLAST 3min 176000 500\n"
+        "CONFIG BLAST 3min 177000 500\n"
+        "CONFIG BLAST 3min 178000 500\n"
+        "CONFIG BLAST 3min 179000 500\n"
         "CONFIG BLAST 3min 180000 1000\n"
-        "CONFIG COMMIT D92C33CD\n");
+        "CONFIG COMMIT 68F5F7F0\n");
 
     assert(g_commit_called);
     assert(memcmp(&g_committed, &g_fake_active, sizeof(config_t)) == 0);

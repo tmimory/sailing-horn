@@ -70,8 +70,13 @@ Signal patterns are stored as data in flash, not compiled into the program, so t
 without rebuilding. The firmware falls back to built-in defaults if the stored configuration is
 missing or invalid, so the device always comes up usable.
 
-> The default schedules currently in the firmware are **placeholders** and have not been confirmed
-> against the intended race signals. See `firmware/src/config.c`.
+The three-minute default includes signals at 3, 2, and 1 minute remaining; three short blasts
+starting at 30 seconds; two starting at 20 seconds; one at 10 seconds; one each at 5, 4, 3, 2,
+and 1 second; and the start signal. See [default schedules](firmware/README.md#default-schedules)
+for blast durations and spacing.
+
+> The five-minute default is still a **placeholder** awaiting confirmation of the intended race
+> signals. See `firmware/src/config.c`.
 
 See [`firmware/README.md`](firmware/README.md) for the layout and the design rules worth preserving.
 

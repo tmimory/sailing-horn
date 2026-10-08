@@ -118,9 +118,27 @@ Inputs are active low with internal pull-ups, so an open or broken wire reads as
 failed hard-stop connection therefore fails silently rather than failing safe. This is a property of
 the wiring, not the firmware.
 
-## Default schedules are placeholders
+## Default schedules
 
-The blast schedules in `config_load_defaults()` (`src/config.c`) are **not confirmed** — they are a
-plausible reading of RRS 26 and a 3-2-1 short-course start, present so the firmware, protocol, and
-app carry real data end to end. Confirm the intended signals and replace them before the device is
-used on the water. They are data, so nothing else has to change.
+The three-minute default in `config_load_defaults()` (`src/config.c`) uses the following horn
+signals. All offsets are measured from the moment the sequence starts; the race starts at 180 s.
+
+| Time remaining | Offset from sequence start | Horn signal |
+|----------------|----------------------------|-------------|
+| 3 minutes (warning) | 0 s | One 1 s blast |
+| 2 minutes (preparatory) | 60 s | One 1 s blast |
+| 1 minute | 120 s | One 3 s blast |
+| 30 seconds | 150, 151, 152 s | Three 500 ms blasts |
+| 20 seconds | 160, 161 s | Two 500 ms blasts |
+| 10 seconds | 170 s | One 500 ms blast |
+| 5, 4, 3, 2, 1 seconds | 175, 176, 177, 178, 179 s | One 500 ms blast each |
+| Start | 180 s | One 1 s blast |
+
+Short blasts start one second apart, leaving 500 ms of silence between blasts. The minute-signal
+and start-blast lengths retain their existing values. The sequence finishes when the start blast
+ends, at 181 s.
+
+The five-minute default remains a **placeholder** based on a plausible reading of RRS 26.
+Confirm its intended signals before use on the water.
+
+Updating built-in defaults does not overwrite a valid configuration already stored in flash.

@@ -7,15 +7,11 @@
 // ---------------------------------------------------------------------------
 // Built-in defaults
 //
-// !! PLACEHOLDER SCHEDULES !!
-//
-// The blast schedules below have NOT been confirmed against the race signals
-// the device is actually meant to run. They are a plausible reading of RRS 26
-// (5-minute) and the common 3-2-1 short-course start, wired up so the runner,
-// the protocol, and the app have something real to carry end to end.
-//
-// Confirm the intended schedules and replace these before the device is used
-// on the water. Nothing else in the firmware needs to change: these are data.
+// The 3-minute schedule follows the requested warning/preparatory/one-minute
+// signals, then a 30/20/10-second countdown and individual final-five signals.
+// The 5-minute schedule is still a PLACEHOLDER based on a plausible reading
+// of RRS 26. Confirm it before use on the water. These schedules are data;
+// changing them does not require changing the runner.
 // ---------------------------------------------------------------------------
 
 #define SECONDS(n) ((uint32_t)(n) * 1000u)
@@ -32,6 +28,18 @@ static const blast_t DEFAULT_3MIN_BLASTS[] = {
     {MINUTES(0), SECONDS(1)},  // warning signal
     {MINUTES(1), SECONDS(1)},  // preparatory signal
     {MINUTES(2), SECONDS(3)},  // one-minute signal (one long sound)
+    // Short blasts last 500 ms, with starts one second apart within a group.
+    {SECONDS(150), 500},      // 30 seconds remaining: three short sounds
+    {SECONDS(151), 500},
+    {SECONDS(152), 500},
+    {SECONDS(160), 500},      // 20 seconds remaining: two short sounds
+    {SECONDS(161), 500},
+    {SECONDS(170), 500},      // 10 seconds remaining: one short sound
+    {SECONDS(175), 500},      // final five seconds: one short sound each
+    {SECONDS(176), 500},
+    {SECONDS(177), 500},
+    {SECONDS(178), 500},
+    {SECONDS(179), 500},
     {MINUTES(3), SECONDS(1)},  // start
 };
 
