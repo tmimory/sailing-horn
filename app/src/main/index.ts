@@ -7,7 +7,9 @@ import { app, BrowserWindow, session, shell } from 'electron'
  * project, so the picker filters by vendor and the renderer confirms the port
  * with an IDENT command.
  */
-const RASPBERRY_PI_VENDOR_ID = '2e8a'
+// Electron's SerialPort IDs are decimal strings, unlike the hexadecimal
+// notation commonly used in USB documentation (and the Web Serial filter).
+const RASPBERRY_PI_VENDOR_ID = String(0x2e8a)
 
 function createWindow(): BrowserWindow {
   const window = new BrowserWindow({
@@ -38,7 +40,7 @@ function createWindow(): BrowserWindow {
   window.webContents.session.on('select-serial-port', (event, portList, _webContents, callback) => {
     event.preventDefault()
     const match = portList.find(
-      (port) => port.vendorId?.toLowerCase() === RASPBERRY_PI_VENDOR_ID
+      (port) => port.vendorId === RASPBERRY_PI_VENDOR_ID
     )
     // An empty string cancels the request, which surfaces in the renderer as a
     // rejected requestPort() — the same as the user dismissing a picker.
