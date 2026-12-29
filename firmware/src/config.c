@@ -7,31 +7,61 @@
 // ---------------------------------------------------------------------------
 // Built-in defaults
 //
-// !! PLACEHOLDER SCHEDULES !!
-//
-// The blast schedules below have NOT been confirmed against the race signals
-// the device is actually meant to run. They are a plausible reading of RRS 26
-// (5-minute) and the common 3-2-1 short-course start, wired up so the runner,
-// the protocol, and the app have something real to carry end to end.
-//
-// Confirm the intended schedules and replace these before the device is used
-// on the water. Nothing else in the firmware needs to change: these are data.
+// The 3-minute schedule follows the requested warning/preparatory/one-minute
+// signals, then a 30/20/10-second countdown and individual final-five signals.
+// The 5-minute button uses the requested 4:10 countdown, then a long start horn.
+// These schedules are data; changing them does not require changing the runner.
 // ---------------------------------------------------------------------------
 
 #define SECONDS(n) ((uint32_t)(n) * 1000u)
 #define MINUTES(n) SECONDS((n) * 60)
 
 static const blast_t DEFAULT_5MIN_BLASTS[] = {
-    {MINUTES(0), SECONDS(1)},  // warning signal
-    {MINUTES(1), SECONDS(1)},  // preparatory signal
-    {MINUTES(4), SECONDS(3)},  // one-minute signal (one long sound)
-    {MINUTES(5), SECONDS(1)},  // start
+    // Waits are measured between group starts, not after the last blast.
+    // Short blasts start 1 s apart; long blasts start 2 s apart.
+    {SECONDS(0), 250},        // five short sounds
+    {SECONDS(1), 250},
+    {SECONDS(2), 250},
+    {SECONDS(3), 250},
+    {SECONDS(4), 250},
+    {SECONDS(60), 1000},      // 1 minute later: three long sounds
+    {SECONDS(62), 1000},
+    {SECONDS(64), 1000},
+    {SECONDS(120), 1000},     // 1 minute later: two long sounds
+    {SECONDS(122), 1000},
+    {SECONDS(150), 1000},     // 30 seconds later: one long, one short
+    {SECONDS(152), 250},
+    {SECONDS(180), 1000},     // 30 seconds later: one long sound
+    {SECONDS(210), 250},      // 30 seconds later: three short sounds
+    {SECONDS(211), 250},
+    {SECONDS(212), 250},
+    {SECONDS(230), 250},      // 20 seconds later: two short sounds
+    {SECONDS(231), 250},
+    {SECONDS(240), 250},      // 10 seconds later: one short sound
+    {SECONDS(245), 250},      // 5 seconds later: final five, one per second
+    {SECONDS(246), 250},
+    {SECONDS(247), 250},
+    {SECONDS(248), 250},
+    {SECONDS(249), 250},      // one second before start
+    {SECONDS(250), 1000},     // start: one long sound
 };
 
 static const blast_t DEFAULT_3MIN_BLASTS[] = {
     {MINUTES(0), SECONDS(1)},  // warning signal
     {MINUTES(1), SECONDS(1)},  // preparatory signal
     {MINUTES(2), SECONDS(3)},  // one-minute signal (one long sound)
+    // Short blasts last 500 ms, with starts one second apart within a group.
+    {SECONDS(150), 500},      // 30 seconds remaining: three short sounds
+    {SECONDS(151), 500},
+    {SECONDS(152), 500},
+    {SECONDS(160), 500},      // 20 seconds remaining: two short sounds
+    {SECONDS(161), 500},
+    {SECONDS(170), 500},      // 10 seconds remaining: one short sound
+    {SECONDS(175), 500},      // final five seconds: one short sound each
+    {SECONDS(176), 500},
+    {SECONDS(177), 500},
+    {SECONDS(178), 500},
+    {SECONDS(179), 500},
     {MINUTES(3), SECONDS(1)},  // start
 };
 

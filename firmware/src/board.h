@@ -2,9 +2,12 @@
 #ifndef BOARD_H
 #define BOARD_H
 
-// Sequence button LEDs. Active high: drive high to illuminate.
+// Button LEDs. Active high: drive high to illuminate. All four are driven at
+// 8mA rather than the 4mA reset default, to cover a ~5-10mA lamp.
 #define PIN_LED_3MIN 2   // physical pin 4
+#define PIN_LED_HORN 3   // physical pin 5
 #define PIN_LED_5MIN 4   // physical pin 6
+#define PIN_LED_STOP 5   // physical pin 7
 
 // Button inputs. Active low with an internal pull-up: a press reads 0.
 // An open or broken wire therefore reads as *not pressed* — see the hard-stop
@@ -16,8 +19,5 @@
 
 // Horn relay. Active high: high = horn sounding.
 #define PIN_HORN_RELAY 20  // physical pin 26
-
-// The hard-stop and horn-while-held buttons are lit from their own 5V rail.
-// There is no GPIO for their illumination and firmware cannot control it.
 
 #endif  // BOARD_H

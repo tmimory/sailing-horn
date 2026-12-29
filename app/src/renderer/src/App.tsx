@@ -5,7 +5,6 @@ import {
   LED_PATTERNS,
   normalizeConfig,
   sequenceDurationMs,
-  SEQUENCE_IDS,
   validateConfig,
   type DeviceConfig,
   type DeviceIdent,
@@ -21,6 +20,11 @@ import { Timeline } from './components/Timeline'
 import { formatOffset } from './format'
 import { HornDevice } from './serial/device'
 
+const SEQUENCE_TABS: { id: SequenceId; label: string }[] = [
+  { id: '3min', label: 'White Pattern' },
+  { id: '5min', label: 'Blue Pattern' }
+]
+
 export function App(): JSX.Element {
   const [device, setDevice] = useState<HornDevice | null>(null)
   const [ident, setIdent] = useState<DeviceIdent | null>(null)
@@ -28,7 +32,7 @@ export function App(): JSX.Element {
   const [draft, setDraft] = useState<DeviceConfig | null>(null)
   const [status, setStatus] = useState<DeviceStatus | null>(null)
 
-  const [selectedSequence, setSelectedSequence] = useState<SequenceId>('5min')
+  const [selectedSequence, setSelectedSequence] = useState<SequenceId>('3min')
   const [selectedBlast, setSelectedBlast] = useState<number | null>(null)
 
   const [busy, setBusy] = useState<string | null>(null)
@@ -222,7 +226,7 @@ export function App(): JSX.Element {
         <main className="layout">
           <div className="column-main">
             <nav className="tabs">
-              {SEQUENCE_IDS.map((id) => (
+              {SEQUENCE_TABS.map(({ id, label }) => (
                 <button
                   key={id}
                   type="button"
@@ -232,7 +236,7 @@ export function App(): JSX.Element {
                     setSelectedBlast(null)
                   }}
                 >
-                  {draft.sequences[id].name}
+                  {label}
                   {status?.sequence === id && <span className="running-pip" aria-label="running" />}
                 </button>
               ))}

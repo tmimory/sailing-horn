@@ -17,6 +17,11 @@ npm run dev
 `npm run dev` opens the app with hot reload. `npm run typecheck` runs both TypeScript projects (main
 and renderer); `npm run build` runs the typecheck and then bundles into `out/`.
 
+Both `npm run dev` and `npm start` first run Electron's `install-electron` command. Electron 44
+downloads its executable on first use, but electron-vite checks for it before that download can
+run. The launch scripts ensure it is installed, avoiding `Error: Electron uninstall` on a fresh
+checkout. The first launch needs internet access; subsequent launches reuse the installed binary.
+
 ## Package
 
 ```sh

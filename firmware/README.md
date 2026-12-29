@@ -94,7 +94,7 @@ syntax the write commands accept.
 | `src/buttons.c` | Shared debounce integrator over the periodic sample |
 | `src/horn.c` | **The only place the relay is driven.** Hard stop is checked first |
 | `src/sequence.c` | Generic runner: interprets blast lists, never contains a schedule |
-| `src/leds.c` | The two firmware-controlled sequence LEDs |
+| `src/leds.c` | The four button LEDs |
 | `src/config.c` | Data model, built-in defaults, validation |
 | `src/config_store.c` | Reserved flash sector: versioned, CRC-checked, verified read-back |
 | `src/protocol.c` | USB CDC request/response protocol |
@@ -118,9 +118,46 @@ Inputs are active low with internal pull-ups, so an open or broken wire reads as
 failed hard-stop connection therefore fails silently rather than failing safe. This is a property of
 the wiring, not the firmware.
 
-## Default schedules are placeholders
+## Default schedules
 
-The blast schedules in `config_load_defaults()` (`src/config.c`) are **not confirmed** — they are a
-plausible reading of RRS 26 and a 3-2-1 short-course start, present so the firmware, protocol, and
-app carry real data end to end. Confirm the intended signals and replace them before the device is
-used on the water. They are data, so nothing else has to change.
+The three-minute default in `config_load_defaults()` (`src/config.c`) uses the following horn
+signals. All offsets are measured from the moment the sequence starts; the race starts at 180 s.
+
+| Time remaining | Offset from sequence start | Horn signal |
+|----------------|----------------------------|-------------|
+| 3 minutes (warning) | 0 s | One 1 s blast |
+| 2 minutes (preparatory) | 60 s | One 1 s blast |
+| 1 minute | 120 s | One 3 s blast |
+| 30 seconds | 150, 151, 152 s | Three 500 ms blasts |
+| 20 seconds | 160, 161 s | Two 500 ms blasts |
+| 10 seconds | 170 s | One 500 ms blast |
+| 5, 4, 3, 2, 1 seconds | 175, 176, 177, 178, 179 s | One 500 ms blast each |
+| Start | 180 s | One 1 s blast |
+
+Short blasts start one second apart, leaving 500 ms of silence between blasts. The minute-signal
+and start-blast lengths retain their existing values. The sequence finishes when the start blast
+ends, at 181 s.
+
+The **5 Minute** button retains its name but uses the confirmed **4:10 countdown** below.
+Long horns last 1 s and short horns last 250 ms. Waits are measured between the starts of
+signal groups, so blast durations do not shift the countdown.
+
+| Offset from sequence start | Horn signal |
+|----------------------------|-------------|
+| 0, 1, 2, 3, 4 s | Five short horns |
+| 60, 62, 64 s | Three long horns |
+| 120, 122 s | Two long horns |
+| 150, 152 s | One long horn, then one short horn |
+| 180 s | One long horn |
+| 210, 211, 212 s | Three short horns |
+| 230, 231 s | Two short horns |
+| 240 s | One short horn |
+| 245, 246, 247, 248, 249 s | Five short horns, one per second until start |
+| 250 s (start) | One long horn |
+
+Within groups, short horns start one second apart (750 ms of silence), and long horns
+start two seconds apart (1 s of silence). The short horn in the mixed group starts two
+seconds after the long horn. The final five short horns count down 5, 4, 3, 2, 1;
+the long start horn sounds at 0 (250 s). The runner finishes when that horn ends at 251 s.
+
+Updating built-in defaults does not overwrite a valid configuration already stored in flash.
