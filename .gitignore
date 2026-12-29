@@ -1,0 +1,17 @@
+# macOS
+.DS_Store
+
+# VSCode
+.vscode/
+
+# Pico SDK / CMake build output
+build/
+
+# App build output
+node_modules/
+out/
+dist/
+target/
+
+# TypeScript incremental build info
+*.tsbuildinfo

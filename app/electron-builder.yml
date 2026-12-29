@@ -1,0 +1,26 @@
+appId: com.travismcqueen.sailing-horn
+productName: Sailing Horn
+
+directories:
+  output: dist
+
+files:
+  - out/**
+  - package.json
+
+mac:
+  category: public.app-category.utilities
+  target:
+    - dmg
+    - zip
+  # Not App Store distributed, so the app is deliberately NOT sandboxed. Web
+  # Serial then needs no com.apple.security.device.serial entitlement and
+  # triggers no permission prompt. Do not add a sandbox here.
+  hardenedRuntime: false
+  # Unsigned. Delivered by USB stick or scp, which set no quarantine attribute,
+  # so Gatekeeper stays out of the way. Switch to Developer ID signing plus
+  # notarization if the app ever needs to be downloaded instead.
+  identity: null
+
+dmg:
+  artifactName: ${productName}-${version}.${ext}
